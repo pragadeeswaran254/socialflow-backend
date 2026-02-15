@@ -1,0 +1,28 @@
+name: Build and Push to ACR
+
+# 1. Tell GitHub to run this robot every time code is pushed to the main branch
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+    # 2. Download the latest code from the repository
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # 3. Securely unlock the Azure vault using your GitHub Secrets
+    - name: Login to Azure Container Registry
+      uses: azure/docker-login@v1
+      with:
+        login-server: ${{ secrets.ACR_LOGIN_SERVER }}
+        username: ${{ secrets.ACR_USERNAME }}
+        password: ${{ secrets.ACR_PASSWORD }}
+        
+    # 4. Build the container and push it into the Azure vault
+    - name: Build and Push Docker Image
+      run: |
+        docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/socialflow-api:latest .
+        docker push ${{ secrets.ACR_LOGIN_SERVER }}/socialflow-api:latest
